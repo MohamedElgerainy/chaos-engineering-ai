@@ -79,9 +79,14 @@ cd chaos-engineering-ai
 # Start all services
 docker compose up --build
 
-# Open dashboard
+# Pull a model into Ollama (first time only)
+docker exec -it chaos-engineering-ai-ollama-1 ollama pull llama3
+
+# Open playground
 open http://localhost:3000
 ```
+
+> The playground auto-logs every conversation to SQLite. Switch to the **Logs** tab to inspect full prompt/response history including response times.
 
 ## Project Structure
 
@@ -89,14 +94,23 @@ open http://localhost:3000
 chaos-engineering-ai/
 ├── backend/
 │   ├── app/
-│   │   ├── scenarios/       # Chaos scenario implementations
-│   │   ├── metrics/         # Metrics collection and scoring
-│   │   └── api/             # FastAPI routes
+│   │   ├── main.py              # FastAPI app + CORS + startup
+│   │   ├── database.py          # SQLite async engine
+│   │   ├── models.py            # ConversationLog table
+│   │   ├── schemas.py           # Pydantic request/response schemas
+│   │   ├── routers/
+│   │   │   ├── chat.py          # POST /api/chat, GET /api/models
+│   │   │   └── logs.py          # GET /api/logs, DELETE /api/logs
+│   │   └── services/
+│   │       └── ollama_client.py # Ollama API integration
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   └── pages/
+│   │   ├── App.jsx              # Root layout + state
+│   │   └── components/
+│   │       ├── SettingsBar.jsx  # Model selector + system prompt editor
+│   │       ├── ChatPanel.jsx    # Chat interface
+│   │       └── LogPanel.jsx     # Conversation log history
 │   └── Dockerfile
 ├── docker-compose.yml
 └── README.md
@@ -105,6 +119,7 @@ chaos-engineering-ai/
 ## Roadmap
 
 - [x] Project setup and architecture design
+- [x] Local LLM playground (chat + logging via Ollama)
 - [ ] MVP: three chaos scenarios + dashboard
 - [ ] Robustness Score algorithm
 - [ ] Multi-model comparison
